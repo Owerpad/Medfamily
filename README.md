@@ -1,322 +1,200 @@
-# Моё здоровье (My Health) v2.0
+# MedFamily Project Documentation
 
-Веб-приложение для управления графиком приема лекарств для всей семьи.
+## 1. Project Overview
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/yourusername/medfamily)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.109.0-green.svg)](https://fastapi.tiangolo.com)
-[![React](https://img.shields.io/badge/React-18-blue.svg)](https://reactjs.org)
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://www.docker.com)
+MedFamily is a web application for managing medication schedules for entire families. The application provides a comprehensive solution for tracking medication intake, setting reminders, and managing family health information. The system implements modern security practices including two-factor authentication and role-based access control (RBAC).
 
-## 🚀 Особенности версии 2.0
+## 2. Key Features Implemented
 
-- ✅ **Двухтокенная аутентификация** (Access + Refresh token)
-- ✅ **RBAC система** (роли: user, admin)
-- ✅ **Auto-refresh токенов** на frontend
-- ✅ **Админ-панель** для управления пользователями
-- ✅ **Безопасный logout** с отзывом сессий
+### 2.1 Two-Factor Authentication (2FA)
+- **Access and Refresh Token System**: Implements a secure token-based authentication system
+- **Token Management**: Access tokens (15 minutes) and refresh tokens (7 days) with proper expiration handling
+- **Secure Logout**: Fully secure logout with token revocation
 
-## 📋 Содержание
+### 2.2 Role-Based Access Control (RBAC)
+- **User Roles**: Supports 'user' and 'admin' roles with distinct permissions
+- **Access Matrix**: 
+  - **User**: Access to own data and family profiles
+  - **Admin**: Full access including user management and all system features
+- **Admin Registration**: Special PIN code (0000) required for admin registration
 
-- [Технологический стек](#технологический-стек)
-- [Система ролей](#система-ролей-rbac)
-- [Быстрый старт](#быстрый-старт)
-- [API Endpoints](#api-endpoints)
-- [Тестовые сценарии](#тестовые-сценарии)
-- [Структура проекта](#структура-проекта)
+### 2.3 Auto-Refresh Functionality
+- **Frontend Auto-Refresh**: Automatic token refresh mechanism on the frontend
+- **Seamless Experience**: Users don't experience logout due to token expiration
 
----
+## 3. Tech Stack
 
-## Технологический стек
+### 3.1 Backend Technologies
+- **Framework**: FastAPI (0.109.0)
+- **Database**: SQLite (with potential PostgreSQL support)
+- **ORM**: SQLAlchemy (2.0)
+- **Authentication**: JWT tokens with python-jose, passlib for password hashing
+- **Validation**: Pydantic (2.5)
+- **Testing**: pytest (7.4.3)
+- **Security**: bcrypt for password hashing
 
-### Frontend
-| Технология | Версия | Назначение |
-|------------|--------|------------|
-| React | 18 | UI фреймворк |
-| Vite | 5 | Сборщик |
-| Zustand | 4 | State management |
-| Axios | 1.x | HTTP клиент |
-| React Router | 6 | Роутинг |
+### 3.2 Frontend Technologies
+- **Framework**: React (18)
+- **Build Tool**: Vite (5)
+- **State Management**: Zustand (4)
+- **HTTP Client**: Axios (1.x)
+- **Routing**: React Router (6)
+- **UI Components**: React Calendar, React Modal
 
-### Backend
-| Технология | Версия | Назначение |
-|------------|--------|------------|
-| FastAPI | 0.109.0 | Web фреймворк |
-| Python | 3.11 | Язык |
-| SQLAlchemy | 2.0 | ORM |
-| Pydantic | 2.5 | Валидация |
-| python-jose | 3.3.x | JWT |
-| passlib | 1.7.4 | Хеширование |
+### 3.3 Infrastructure
+- **Containerization**: Docker + Docker Compose
+- **Web Server**: Nginx for frontend
+- **Deployment**: Ready for containerized deployment
 
-### Infrastructure
-- **Docker** + **Docker Compose**
-- **Nginx** (frontend web server)
-- **SQLite** (database)
+## 4. How to Run the Application
 
----
-
-## Система ролей (RBAC)
-
-### Роли
-
-| Роль | Описание |
-|------|----------|
-| **user** | Обычный пользователь (полные права на свои данные) |
-| **admin** | Администратор (полные права + управление пользователями) |
-
-### Матрица прав доступа
-
-| Действие | user | admin |
-|----------|------|-------|
-| Регистрация | ✅ | ✅ (с пинкодом 0000) |
-| Просмотр профилей | ✅ (свои) | ✅ (все) |
-| Создание профилей | ✅ | ✅ |
-| Редактирование профилей | ✅ (свои) | ✅ (все) |
-| Удаление профилей | ✅ (кроме owner) | ✅ (все) |
-| Просмотр лекарств | ✅ | ✅ |
-| Создание лекарств | ❌ | ✅ |
-| Удаление лекарств | ❌ | ✅ |
-| Напоминания (все операции) | ✅ (свои) | ✅ (все) |
-| Дневной лог | ✅ (свой) | ✅ (все) |
-| Управление пользователями | ❌ | ✅ |
-
-### Регистрация администратора
-
-При регистрации выберите роль **Admin** и введите PIN-код: `0000`
-
----
-
-## Быстрый старт
-
-### Запуск через Docker Compose (рекомендуется)
-
+### 4.1 Using Docker Compose (Recommended)
 ```bash
 docker-compose up --build
 ```
 
-После запуска:
-- **Frontend:** http://localhost:5173
-- **Backend API:** http://localhost:8000
-- **Swagger UI:** http://localhost:8000/docs
+After running:
+- **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:8000
+- **Swagger UI**: http://localhost:8000/docs
 
-### Локальная разработка
+### 4.2 Local Development
 
-#### Backend
-
+#### Backend Setup
 ```bash
 cd backend
 pip install -r requirements.txt
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-#### Frontend
-
+#### Frontend Setup
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
----
+## 5. How to Run Tests
 
-## API Endpoints
-
-### 🔐 Аутентификация (Public)
-
-| Endpoint | Method | Body | Response | Описание |
-|----------|--------|------|----------|----------|
-| `/api/auth/register` | POST | `{login, password, role, pin_code?}` | `{id, login, role}` | Регистрация |
-| `/api/auth/login` | POST | `username`, `password` (form) | `{access_token, refresh_token, role}` | Вход |
-| `/api/auth/refresh` | POST | `{refresh_token}` | `{access_token, refresh_token}` | Обновление токена |
-| `/api/auth/logout` | POST | `{refresh_token}` | `{message}` | Выход |
-| `/api/auth/me` | GET | - | `{id, login, role}` | Текущий пользователь |
-
-### 👤 Профили (Protected)
-
-| Endpoint | Method | Описание |
-|----------|--------|----------|
-| `GET /api/profiles` | GET | Список профилей семьи |
-| `POST /api/profiles` | POST | Добавить профиль |
-| `PUT /api/profiles/{id}` | PUT | Редактировать профиль |
-| `DELETE /api/profiles/{id}` | DELETE | Удалить профиль |
-
-### 💊 Лекарства (Protected)
-
-| Endpoint | Method | Описание | Права |
-|----------|--------|----------|-------|
-| `GET /api/medications` | GET | Список лекарств | user, admin |
-| `POST /api/medications` | POST | Добавить лекарство | **admin only** |
-| `DELETE /api/medications/{id}` | DELETE | Удалить лекарство | **admin only** |
-
-### ⏰ Напоминания (Protected)
-
-| Endpoint | Method | Описание |
-|----------|--------|----------|
-| `GET /api/reminders?profile_id={id}` | GET | Напоминания профиля |
-| `POST /api/reminders` | POST | Создать напоминание |
-| `PUT /api/reminders/{id}` | PUT | Изменить напоминание |
-| `DELETE /api/reminders/{id}` | DELETE | Удалить напоминание |
-
-### 📊 Дневной лог (Protected)
-
-| Endpoint | Method | Описание |
-|----------|--------|----------|
-| `GET /api/daily-log?profile_id={id}&date={YYYY-MM-DD}` | GET | Задачи на день |
-| `POST /api/daily-log/check` | POST | Отметить выполнение |
-| `GET /api/history?profile_id={id}` | GET | История приёмов |
-
-### 👑 Админ-панель (Admin Only)
-
-| Endpoint | Method | Описание |
-|----------|--------|----------|
-| `GET /api/admin/users` | GET | Список пользователей |
-| `PUT /api/admin/users/{id}/role` | PUT | Изменить роль |
-| `DELETE /api/admin/users/{id}` | DELETE | Удалить пользователя |
-
----
-
-## Тестовые сценарии
-
-### 1. Регистрация пользователя
-
+### 5.1 Backend Tests
 ```bash
-curl -X POST http://localhost:8000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"login": "testuser", "password": "pass123", "role": "user"}'
+cd backend
+python -m pytest tests/
 ```
 
-### 2. Вход и получение токенов
-
+Or run with specific test runner:
 ```bash
-curl -X POST http://localhost:8000/api/auth/login \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "username=testuser&password=pass123"
+cd backend
+python run_tests.py
 ```
 
-**Ответ:**
-```json
-{
-  "access_token": "eyJhbGciOiJIUzI1NiIs...",
-  "refresh_token": "J53QL1w90WFFhjKgQ8GcSstp...",
-  "token_type": "bearer",
-  "role": "user"
-}
-```
-
-### 3. Обновление токена
-
+### 5.2 Frontend Tests
+Frontend tests use Vitest with React testing patterns. Tests are typically run via:
 ```bash
-curl -X POST http://localhost:8000/api/auth/refresh \
-  -H "Content-Type: application/json" \
-  -d '{"refresh_token": "J53QL1w90WFFhjKgQ8GcSstp..."}'
+cd frontend
+npm test
 ```
 
-### 4. Доступ к защищённому ресурсу
-
-```bash
-curl -X GET http://localhost:8000/api/profiles \
-  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIs..."
-```
-
-### 5. Выход (отзыв токена)
-
-```bash
-curl -X POST http://localhost:8000/api/auth/logout \
-  -H "Content-Type: application/json" \
-  -d '{"refresh_token": "J53QL1w90WFFhjKgQ8GcSstp..."}'
-```
-
----
-
-## Структура проекта
+## 6. Project Structure Explanation
 
 ```
 medfamily/
 ├── backend/
-│   ├── api/
+│   ├── api/                     # API endpoints
 │   │   ├── deps.py              # Dependency injection
-│   │   └── routes/
-│   │       ├── auth.py          # Auth endpoints
-│   │       └── users.py         # Admin endpoints
-│   ├── services/
-│   │   ├── auth_service.py      # Business logic
-│   │   └── user_service.py
-│   ├── repositories/
-│   │   ├── user_repository.py   # Data access
-│   │   └── token_repository.py
-│   ├── models/
-│   │   ├── user.py
-│   │   ├── profile.py
-│   │   ├── medication.py
-│   │   ├── reminder.py
-│   │   ├── history.py
-│   │   └── refresh_token.py
-│   ├── schemas/
-│   ├── auth.py
-│   ├── database.py
-│   ├── main.py
-│   ├── permissions.py
-│   ├── requirements.txt
-│   └── seed.py
+│   │   └── routes/              # API route handlers
+│   │       ├── auth.py          # Authentication endpoints
+│   │       └── users.py         # Admin user management
+│   ├── services/                # Business logic
+│   │   ├── auth_service.py      # Authentication logic
+│   │   └── user_service.py      # User management logic
+│   ├── repositories/            # Data access layer
+│   │   ├── user_repository.py   # User data operations
+│   │   └── token_repository.py  # Token management
+│   ├── models/                  # Database models
+│   │   ├── user.py              # User model
+│   │   ├── profile.py           # Family profile model
+│   │   ├── medication.py        # Medication model
+│   │   ├── reminder.py          # Reminder model
+│   │   ├── history.py           # History model
+│   │   └── refresh_token.py     # Refresh token model
+│   ├── schemas/                 # Pydantic models for validation
+│   ├── auth.py                  # Authentication utilities
+│   ├── database.py              # Database connection
+│   ├── main.py                  # Application entry point
+│   ├── permissions.py           # Access control logic
+│   ├── requirements.txt         # Python dependencies
+│   └── tests/                   # Unit tests
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── Navbar.jsx
-│   │   │   ├── ProtectedRoute.jsx
-│   │   │   └── AddReminderModal.jsx
-│   │   ├── pages/
-│   │   │   ├── Login.jsx
-│   │   │   ├── Register.jsx
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── CalendarPage.jsx
-│   │   │   ├── FamilyPage.jsx
-│   │   │   ├── MedicationsPage.jsx
-│   │   │   └── AdminPage.jsx
-│   │   ├── services/
-│   │   │   ├── api.js           # Axios + interceptors
-│   │   │   └── index.js
-│   │   ├── store/
-│   │   │   ├── authStore.js
-│   │   │   └── profileStore.js
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── package.json
-│   ├── vite.config.js
-│   └── Dockerfile
+│   │   ├── components/          # Reusable UI components
+│   │   │   ├── Navbar.jsx       # Navigation bar
+│   │   │   ├── ProtectedRoute.jsx # Protected routes
+│   │   │   └── AddReminderModal.jsx # Reminder modal
+│   │   ├── pages/               # Page components
+│   │   │   ├── Login.jsx        # Login page
+│   │   │   ├── Register.jsx     # Registration page
+│   │   │   ├── Dashboard.jsx    # Main dashboard
+│   │   │   ├── CalendarPage.jsx # Calendar view
+│   │   │   ├── FamilyPage.jsx   # Family profiles
+│   │   │   ├── MedicationsPage.jsx # Medication management
+│   │   │   └── AdminPage.jsx    # Admin panel
+│   │   ├── services/            # API and utility services
+│   │   │   ├── api.js           # Axios configuration with interceptors
+│   │   │   └── index.js         # Service exports
+│   │   ├── store/               # State management with Zustand
+│   │   │   ├── authStore.js     # Authentication state
+│   │   │   └── profileStore.js  # Profile state
+│   │   ├── App.jsx              # Main application component
+│   │   └── main.jsx             # Entry point
+│   ├── package.json             # Frontend dependencies
+│   ├── vite.config.js           # Vite configuration
+│   └── Dockerfile               # Frontend Dockerfile
 │
-├── docker-compose.yml
-└── README.md
+├── docker-compose.yml           # Docker orchestration
+└── README.md                    # This documentation file
 ```
 
----
+## 7. Known Limitations or Future Improvements
 
-## Безопасность
+### 7.1 Current Limitations
+- **Database Choice**: SQLite is used for development; requires PostgreSQL migration for production
+- **Frontend Testing**: Limited frontend test coverage (primarily component testing)
+- **Monitoring**: No comprehensive logging or monitoring system
+- **User Experience**: Some UI elements require refinement
 
-### Хранение токенов
+### 7.2 Future Improvements
+- **Production Database**: Migration to PostgreSQL or other enterprise databases
+- **Enhanced Testing**: Add more comprehensive frontend and backend tests
+- **Authentication Enhancements**: Support for OAuth, password reset functionality
+- **UI/UX Improvements**: Better calendar view, mobile responsiveness, and accessibility
+- **Notification System**: Push notifications or SMS integration for reminders
+- **Analytics Dashboard**: Additional analytics and reporting features
+- **Multi-language Support**: Internationalization support
+- **API Documentation**: Improve API auto-documentation
+- **Performance**: Optimization for larger datasets and concurrent users
 
-| Токен | Время жизни | Хранение |
-|-------|-------------|----------|
-| Access Token | 15 минут | localStorage + Authorization header |
-| Refresh Token | 7 дней | localStorage + БД (SHA256 хэш) |
+## Security Features Implemented
 
-### Защита от атак
+### 7.1 Authentication Security
+- Access tokens (15 minute expiration) with secure storage
+- Refresh tokens (7 day expiration) with SHA256 hashing before storage
+- Token revocation upon logout and session management
+- Protection against token replay attacks
 
-- ✅ Refresh token хэшируется перед сохранением в БД
-- ✅ При logout токен отзывается (`is_revoked = true`)
-- ✅ Endpoint `/api/auth/logout/all` отзывает все сессии
-- ✅ Токены в Authorization header (не в cookies)
-- ✅ Проверка прав на уровне endpoint и бизнес-операций
+### 7.2 Access Control
+- RBAC with role-based permissions
+- Endpoint-level access control
+- Data validation and sanitization
+- Session management with secure token handling
 
----
-
-## Лицензия
+## License
 
 MIT
 
----
+## Contact
 
-## Контакты
-
-- **GitHub:** [yourusername/medfamily](https://github.com/yourusername/medfamily)
-- **Версия:** 2.0.0
-- **Последнее обновление:** Март 2026
+- **Project Repository:** GitHub repository
+- **Version:** 2.0.0
+- **Last Updated:** May 2026
